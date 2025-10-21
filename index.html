@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <title>YouTube Audio Deck</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+  <link rel="icon" type="image/x-icon" href="https://www.svgrepo.com/show/343535/youtube-music-song-multimedia-audio.svg">
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#ea2a33",
+            "background-light": "#f8f9fa",
+            "background-dark": "#121212",
+            "surface-light": "#ffffff",
+            "surface-dark": "#181818",
+            "text-light": "#212529",
+            "text-dark": "#e5e7eb",
+            "text-muted-light": "#6c757d",
+            "text-muted-dark": "#9ca3af",
+          },
+          fontFamily: {
+            "display": ["Inter", "sans-serif"]
+          },
+          borderRadius: {
+            "DEFAULT": "0.5rem",
+            "lg": "1rem",
+            "xl": "1.5rem",
+            "full": "9999px"
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    #player {
+      position: absolute;
+      top: -9999px;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+    }
+    .form-input:focus {
+      outline: none;
+      box-shadow: 0 0 0 2px #ea2a33, 0 0 10px #ea2a33;
+    }
+  </style>
+</head>
+
+<body class="bg-background-light dark:bg-background-dark font-display text-text-light dark:text-text-dark transition-colors duration-300">
+
+  <div id="login-screen" class="relative flex h-auto min-h-screen w-full flex-col">
+    <div class="flex h-full grow flex-col">
+      <div class="px-4 flex flex-1 justify-center items-center py-5">
+        <div class="layout-content-container flex flex-col max-w-[480px] flex-1">
+          <div class="flex flex-col gap-8 p-4">
+            <div class="flex flex-col gap-3 text-center">
+              <p class="text-text-light dark:text-white text-4xl font-black leading-tight tracking-[-0.033em]">YouTube Audio Deck</p>
+              <p class="text-zinc-500 dark:text-zinc-400 text-base font-normal leading-normal">Login to your account</p>
+            </div>
+            <div class="flex flex-col gap-4">
+              <label class="flex flex-col min-w-40 flex-1">
+                <p class="text-text-light dark:text-white text-base font-medium leading-normal pb-2">Username</p>
+                <input id="username-input" class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-xl text-text-light dark:text-white focus:outline-0 focus:ring-0 border border-zinc-300 dark:border-transparent bg-zinc-100 dark:bg-zinc-800/50 h-14 placeholder:text-zinc-400 p-4 text-base font-normal leading-normal transition-all duration-300 ease-in-out" placeholder="Enter your username" value=""/>
+              </label>
+              <label class="flex flex-col min-w-40 flex-1">
+                <p class="text-text-light dark:text-white text-base font-medium leading-normal pb-2">Password</p>
+                <input id="password-input" class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-xl text-text-light dark:text-white focus:outline-0 focus:ring-0 border border-zinc-300 dark:border-transparent bg-zinc-100 dark:bg-zinc-800/50 h-14 placeholder:text-zinc-400 p-4 text-base font-normal leading-normal transition-all duration-300 ease-in-out" placeholder="Enter your password" type="password" value=""/>
+              </label>
+              <p id="login-error-message" class="text-primary text-sm font-normal text-center h-5"></p>
+              <button id="login-button" class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-xl h-12 px-5 flex-1 bg-primary text-white text-base font-bold leading-normal tracking-[0.015em] hover:bg-red-700 transition-all duration-300 ease-in-out">
+                <span class="truncate">Login</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="app-screen" class="hidden relative h-auto min-h-screen w-full flex-col">
+    <div class="layout-container flex h-full grow flex-col">
+      <div class="flex flex-1 justify-center py-5">
+        <div class="layout-content-container flex flex-col max-w-4xl flex-1 px-4">
+          <header class="flex items-center justify-between whitespace-nowrap py-3">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-primary text-3xl">play_circle</span>
+              <h1 class="text-xl font-bold leading-tight tracking-tight">Audio Deck</h1>
+            </div>
+            <div>
+                <button id="theme-toggle-button" class="inline-flex mr-2 max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-full h-10 w-10 bg-surface-light dark:bg-surface-dark text-text-muted-light dark:text-text-muted-dark hover:bg-primary/20 hover:text-primary transition-colors">
+                    <span id="theme-toggle-icon" class="material-symbols-outlined">light_mode</span>
+                </button>
+                <button id="logout-button" class="inline-flex max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-full h-10 w-10 bg-surface-light dark:bg-surface-dark text-text-muted-light dark:text-text-muted-dark hover:bg-primary/20 hover:text-primary transition-colors">
+                    <span class="material-symbols-outlined">logout</span>
+                </button>
+            </div>
+          </header>
+          <main class="mt-8 flex flex-col gap-12">
+            <div class="flex items-center gap-4 px-4 py-3">
+              <label class="flex flex-col min-w-40 h-14 w-full">
+                <div class="flex w-full flex-1 items-stretch rounded-full h-full shadow-lg">
+                  <div class="text-text-muted-light dark:text-text-muted-dark flex border-none bg-surface-light dark:bg-surface-dark items-center justify-center pl-6 rounded-l-full border-r-0">
+                    <span class="material-symbols-outlined text-2xl">search</span>
+                  </div>
+                  <input id="search-input" class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-none text-text-light dark:text-white focus:outline-0 focus:ring-2 focus:ring-primary/50 border-none bg-surface-light dark:bg-surface-dark h-full placeholder:text-text-muted-light dark:placeholder:text-text-muted-dark px-4 text-base font-normal leading-normal transition-shadow" placeholder="Search or paste a YouTube URL..." />
+                  <div class="flex items-center justify-center rounded-r-full border-l-0 border-none bg-surface-light dark:bg-surface-dark pr-2">
+                    <button id="clear-button" class="flex max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-full h-10 w-10 text-text-muted-light dark:text-text-muted-dark hover:bg-primary/20 hover:text-primary transition-colors">
+                      <span class="material-symbols-outlined">clear</span>
+                    </button>
+                  </div>
+                </div>
+              </label>
+              <button id="search-button" class="flex h-14 w-14 flex-none cursor-pointer items-center justify-center overflow-hidden rounded-full bg-primary text-white shadow-lg shadow-primary/30 transition-opacity hover:opacity-90">
+                <span class="material-symbols-outlined text-3xl">search</span>
+              </button>
+            </div>
+            <div id="content-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+              <div id="player-container" class="flex flex-col items-stretch gap-4 bg-surface-light dark:bg-surface-dark rounded-xl p-6 shadow-xl lg:sticky lg:top-8 hidden lg:flex">
+                <div class="flex items-center justify-center">
+                  <div id="player-album-art" class="bg-center bg-no-repeat aspect-square bg-cover rounded-lg w-full max-w-xs shadow-2xl" style='background-image: url("data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=");'></div>
+                </div>
+                <div class="text-center">
+                  <p id="player-title" class="text-2xl font-bold leading-tight tracking-tight truncate">Select a song</p>
+                  <p id="player-channel" class="text-text-muted-light dark:text-text-muted-dark text-lg font-normal leading-normal truncate">Search to get started</p>
+                </div>
+                <div>
+                  <div id="player-progress-bar" class="flex h-4 items-center justify-center cursor-pointer">
+                    <div class="h-1.5 flex-1 rounded-full bg-primary/30">
+                      <div id="player-progress-fill" class="h-full w-0 rounded-full bg-primary relative">
+                        <div id="player-progress-handle" class="absolute -right-2 -top-1.5 size-4 rounded-full bg-primary ring-4 ring-primary/30"></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between mt-1.5">
+                    <p id="player-current-time" class="text-text-muted-light dark:text-text-muted-dark text-xs font-medium leading-normal">0:00</p>
+                    <p id="player-duration" class="text-text-muted-light dark:text-text-muted-dark text-xs font-medium leading-normal">0:00</p>
+                  </div>
+                </div>
+                <div class="flex items-center justify-center gap-4 pt-1">
+                  <button class="flex shrink-0 items-center justify-center rounded-full size-12 text-text-muted-light dark:text-text-muted-dark hover:bg-primary/20 hover:text-primary transition-colors">
+                    <span class="material-symbols-outlined text-3xl">skip_previous</span>
+                  </button>
+                  <button id="player-play-pause-button" class="flex shrink-0 items-center justify-center rounded-full size-16 bg-primary text-white hover:opacity-90 transition-opacity shadow-lg shadow-primary/40">
+                    <span id="player-play-pause-icon" class="material-symbols-outlined text-5xl">play_arrow</span>
+                  </button>
+                  <button class="flex shrink-0 items-center justify-center rounded-full size-12 text-text-muted-light dark:text-text-muted-dark hover:bg-primary/20 hover:text-primary transition-colors">
+                    <span class="material-symbols-outlined text-3xl">skip_next</span>
+                  </button>
+                </div>
+                <div class="relative flex w-full flex-row items-center gap-4 pt-2">
+                  <span class="material-symbols-outlined text-text-muted-light dark:text-text-muted-dark">volume_down</span>
+                  <div id="volume-bar" class="flex h-4 w-full items-center cursor-pointer">
+                    <div class="flex h-1.5 flex-1 rounded-sm bg-primary/30">
+                      <div id="volume-fill" class="h-full w-[100%] rounded-sm bg-primary relative">
+                        <div id="volume-handle" class="absolute -right-2 -top-1.5 size-4 rounded-full bg-primary ring-4 ring-primary/30"></div>
+                      </div>
+                    </div>
+                  </div>
+                  <span class="material-symbols-outlined text-text-muted-light dark:text-text-muted-dark">volume_up</span>
+                </div>
+              </div>
+              <div id="search-section" class="flex flex-col gap-4">
+                <h2 class="text-xl font-bold px-4">Search Results</h2>
+                <div id="search-results-container" class="flex flex-col gap-3 max-h-[600px] overflow-y-auto pr-2">
+                  <div class="flex items-center p-4 text-text-muted-light dark:text-text-muted-dark justify-center">
+                      <p>Search results will appear here</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="player"></div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
